@@ -1,0 +1,912 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#060907">
+<title>AURAFX | Trading Intelligence</title>
+
+<style>
+:root {
+  --bg:#060907;
+  --panel:#0d1510;
+  --panel2:#111c14;
+  --border:#1b2b20;
+  --green:#16a765;
+  --lime:#b7f34a;
+  --text:#edf5ee;
+  --muted:#829187;
+  --red:#ef626c;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+
+.hidden { display:none!important; }
+
+.brand {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.brand span { color:var(--lime); }
+
+.muted { color:var(--muted); }
+.small { font-size:12px; }
+
+.btn {
+  border:0;
+  border-radius:9px;
+  background:var(--lime);
+  color:#071008;
+  font-weight:800;
+  padding:13px 18px;
+}
+.btn:hover { filter:brightness(1.08); }
+
+.btn-secondary {
+  background:#15251a;
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+/* AUTH */
+
+.auth-screen {
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+}
+
+.auth-hero {
+  padding:70px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:
+    radial-gradient(ellipse at 65% 40%,#17432a 0%,transparent 50%),
+    #080d09;
+}
+
+.hero-title {
+  font-size:clamp(40px,6vw,76px);
+  line-height:1.03;
+  letter-spacing:-3px;
+  max-width:650px;
+}
+
+.hero-title span { color:var(--lime); }
+
+.auth-side {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:30px;
+}
+
+.auth-card {
+  width:100%;
+  max-width:420px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:17px;
+  padding:35px;
+}
+
+.auth-card h2 { margin-top:0; }
+
+.field { margin-top:19px; }
+
+.field label {
+  display:block;
+  font-size:13px;
+  color:#b8c9bb;
+  margin-bottom:9px;
+}
+
+.field input, .field select {
+  width:100%;
+  background:#080e0a;
+  color:white;
+  border:1px solid var(--border);
+  padding:14px;
+  border-radius:9px;
+  outline:none;
+}
+
+.field input:focus {
+  border-color:var(--green);
+}
+
+.auth-submit {
+  width:100%;
+  margin-top:25px;
+}
+
+.auth-link {
+  background:none;
+  border:0;
+  color:var(--lime);
+  padding:0;
+  font-size:13px;
+}
+
+.auth-notice {
+  font-size:12px;
+  color:var(--lime);
+  min-height:18px;
+  margin-top:12px;
+  line-height:1.5;
+}
+
+/* APP */
+
+.app {
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  min-height:100vh;
+}
+
+.sidebar {
+  background:#080e0a;
+  border-right:1px solid var(--border);
+  padding:26px 17px;
+  display:flex;
+  flex-direction:column;
+}
+
+.side-label {
+  color:#718176;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.5px;
+  padding:28px 12px 12px;
+}
+
+.nav-btn {
+  background:transparent;
+  color:#9eafa2;
+  border:0;
+  width:100%;
+  padding:13px 14px;
+  border-radius:9px;
+  text-align:left;
+  margin:3px 0;
+}
+
+.nav-btn:hover,.nav-btn.active {
+  background:#15251a;
+  color:var(--lime);
+}
+
+.sidebar-bottom {
+  margin-top:auto;
+  border-top:1px solid var(--border);
+  padding-top:20px;
+}
+
+.user-pill {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  font-size:12px;
+  padding:8px;
+}
+
+.avatar {
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#17452d;
+  color:var(--lime);
+  font-weight:800;
+}
+
+.main { min-width:0; }
+
+.topbar {
+  height:75px;
+  padding:0 30px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.status {
+  color:var(--lime);
+  font-size:12px;
+}
+
+.content { padding:30px; }
+
+.page-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:26px;
+}
+
+.page-heading h1 {
+  font-size:27px;
+  margin:0 0 7px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:15px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:19px;
+  min-width:0;
+}
+
+.card-title {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.metric {
+  font-size:27px;
+  font-weight:800;
+  margin:13px 0 6px;
+}
+
+.metric-green { color:var(--lime); }
+
+.workspace {
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);
+  gap:16px;
+  margin-top:18px;
+}
+
+.chart {
+  min-height:280px;
+  background:#09100b;
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:15px;
+  margin-top:16px;
+  overflow:hidden;
+}
+
+.chart svg {
+  width:100%;
+  height:235px;
+}
+
+.chart-note {
+  color:var(--muted);
+  font-size:11px;
+  margin-top:8px;
+}
+
+.market-row {
+  display:flex;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+
+.green-text { color:var(--lime); }
+.red-text { color:var(--red); }
+
+.scan-result {
+  border:1px solid #294d32;
+  background:#101e13;
+  padding:17px;
+  border-radius:10px;
+  margin-top:18px;
+  line-height:1.7;
+}
+
+.scan-controls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:20px;
+}
+
+.scan-controls select {
+  background:#080e0a;
+  color:white;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:8px;
+}
+
+.credit-number {
+  font-size:38px;
+  font-weight:900;
+  color:var(--lime);
+}
+
+.table-wrap { overflow-x:auto; }
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:450px;
+  font-size:12px;
+  text-align:left;
+}
+
+th,td {
+  padding:15px 12px;
+  border-bottom:1px solid var(--border);
+}
+
+th { color:var(--muted); }
+
+.footer-note {
+  color:#77877b;
+  font-size:11px;
+  line-height:1.6;
+  margin-top:28px;
+}
+
+@media(max-width:900px) {
+  .auth-screen { grid-template-columns:1fr; }
+  .auth-hero { min-height:330px; padding:35px; }
+  .auth-side { padding:20px; }
+  .app { grid-template-columns:75px minmax(0,1fr); }
+  .sidebar { padding:22px 8px; }
+  .brand { font-size:16px; text-align:center; }
+  .nav-btn {
+    text-align:center;
+    padding:13px 4px;
+    font-size:10px;
+  }
+  .side-label { display:none; }
+  .nav-text { display:none; }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .workspace { grid-template-columns:1fr; }
+  .content { padding:18px; }
+  .topbar { padding:0 17px; }
+}
+
+@media(max-width:480px) {
+  .auth-card { padding:23px; }
+  .hero-title { font-size:43px; }
+  .grid { gap:9px; }
+  .metric { font-size:22px; }
+  .page-heading h1 { font-size:22px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- EMAIL LOGIN -->
+
+<section class="auth-screen" id="authScreen">
+
+  <div class="auth-hero">
+    <div class="brand">AURA<span>FX</span></div>
+
+    <div>
+      <div class="small green-text" style="letter-spacing:3px">
+        TRADING INTELLIGENCE
+      </div>
+      <h1 class="hero-title">
+        See the market.<br>
+        Understand the <span>move.</span>
+      </h1>
+      <p class="muted">
+        Your market research and simulation workspace.
+      </p>
+    </div>
+
+    <div class="small muted">
+      AURAFX · PRECISION. INTELLIGENCE. EXECUTION.
+    </div>
+  </div>
+
+  <div class="auth-side">
+    <div class="auth-card">
+      <div class="brand">AURA<span>FX</span></div>
+
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="muted small" id="authDescription">
+        Sign in using your email address.
+      </p>
+
+      <form id="authForm">
+
+        <div class="field hidden" id="nameField">
+          <label>Full name</label>
+          <input id="fullName" type="text"
+                 placeholder="Your full name">
+        </div>
+
+        <div class="field">
+          <label>Email address</label>
+          <input id="email" type="email"
+                 placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input id="password" type="password"
+                 placeholder="Enter password"
+                 minlength="8" required>
+        </div>
+
+        <button class="btn auth-submit" id="authSubmit">
+          Sign in
+        </button>
+
+      </form>
+
+      <p class="auth-notice" id="authNotice"></p>
+
+      <p class="small muted" id="toggleText">
+        Don't have an account?
+        <button class="auth-link" id="toggleAuth" type="button">
+          Create account
+        </button>
+      </p>
+
+      <div style="border-top:1px solid var(--border);padding-top:18px;margin-top:20px">
+        <button class="btn btn-secondary auth-submit"
+                id="previewButton" type="button">
+          Preview demo workspace
+        </button>
+        <p class="small muted" style="text-align:center">
+          Demonstration only. No real account is created.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATION PREVIEW -->
+
+<section class="app hidden" id="appScreen">
+
+  <aside class="sidebar">
+    <div class="brand">AURA<span>FX</span></div>
+
+    <div class="side-label">WORKSPACE</div>
+
+    <button class="nav-btn active" data-view="dashboard">
+      ◈ <span class="nav-text">Dashboard</span>
+    </button>
+
+    <button class="nav-btn" data-view="scanner">
+      ⌕ <span class="nav-text">Market scanner</span>
+    </button>
+
+    <button class="nav-btn" data-view="markets">
+      ◉ <span class="nav-text">Markets</span>
+    </button>
+
+    <div class="side-label">ACCOUNT</div>
+
+    <button class="nav-btn" data-view="credits">
+      ◆ <span class="nav-text">Research credits</span>
+    </button>
+
+    <button class="nav-btn" data-view="admin">
+      ⚙ <span class="nav-text">Admin preview</span>
+    </button>
+
+    <div class="sidebar-bottom">
+      <div class="user-pill">
+        <div class="avatar">A</div>
+        <div class="nav-text">
+          <strong>Demo User</strong><br>
+          <span class="muted">Research account</span>
+        </div>
+      </div>
+
+      <button class="nav-btn" id="logoutButton">
+        ↪ <span class="nav-text">Exit preview</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <strong id="pageLabel">Overview</strong>
+      </div>
+      <div class="status">● DEMO ENVIRONMENT</div>
+    </header>
+
+    <main class="content" id="mainContent"></main>
+  </div>
+
+</section>
+
+<script>
+const authScreen = document.getElementById("authScreen");
+const appScreen = document.getElementById("appScreen");
+const authForm = document.getElementById("authForm");
+
+let registerMode = false;
+let currentView = "dashboard";
+let demoCredits = 240;
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+document.getElementById("toggleAuth").onclick = () => {
+  registerMode = !registerMode;
+
+  document.getElementById("nameField")
+    .classList.toggle("hidden", !registerMode);
+
+  document.getElementById("authTitle").textContent =
+    registerMode ? "Create your account" : "Welcome back";
+
+  document.getElementById("authDescription").textContent =
+    registerMode
+    ? "Register with your email address."
+    : "Sign in using your email address.";
+
+  document.getElementById("authSubmit").textContent =
+    registerMode ? "Create account" : "Sign in";
+
+  document.getElementById("toggleText").innerHTML =
+    registerMode
+    ? 'Already registered? <button class="auth-link" id="toggleAuth" type="button">Sign in</button>'
+    : 'Don\'t have an account? <button class="auth-link" id="toggleAuth" type="button">Create account</button>';
+
+  document.getElementById("toggleAuth").onclick =
+    () => document.getElementById("toggleAuth").click();
+
+  document.getElementById("authNotice").textContent =
+    "Authentication backend is not connected yet.";
+};
+
+authForm.addEventListener("submit", event => {
+  event.preventDefault();
+
+  document.getElementById("authNotice").textContent =
+    "Email authentication needs the secure backend before accounts can be created or accessed. Use the preview button to inspect the interface.";
+});
+
+document.getElementById("previewButton").onclick = () => {
+  authScreen.classList.add("hidden");
+  appScreen.classList.remove("hidden");
+  renderView("dashboard");
+};
+
+document.getElementById("logoutButton").onclick = () => {
+  appScreen.classList.add("hidden");
+  authScreen.classList.remove("hidden");
+};
+
+document.querySelectorAll("[data-view]").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-view]").forEach(item =>
+      item.classList.remove("active")
+    );
+
+    button.classList.add("active");
+    renderView(button.dataset.view);
+  });
+});
+
+function heading(title, description) {
+  return `
+    <div class="page-heading">
+      <div>
+        <h1>${title}</h1>
+        <div class="muted small">${description}</div>
+      </div>
+    </div>
+  `;
+}
+
+function dashboard() {
+  return `
+    ${heading("Market overview","Your AURAFX research workspace.")}
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">Research credits</div>
+        <div class="metric metric-green">${demoCredits}</div>
+        <div class="small muted">Demo balance</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Markets monitored</div>
+        <div class="metric">12</div>
+        <div class="small muted">Sample watchlist</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Studies completed</div>
+        <div class="metric">08</div>
+        <div class="small muted">Illustrative activity</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Trading connection</div>
+        <div class="metric metric-green">OFF</div>
+        <div class="small muted">No broker connected</div>
+      </div>
+    </div>
+
+    <div class="workspace">
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <div>
+            <strong>Market structure study</strong>
+            <p class="muted small">Illustrative chart · XAUUSD</p>
+          </div>
+          <span class="green-text small">SIMULATION</span>
+        </div>
+
+        <div class="chart">
+          <svg viewBox="0 0 700 235"
+               preserveAspectRatio="none">
+            <defs>
+              <pattern id="chartGrid"
+                width="70" height="47"
+                patternUnits="userSpaceOnUse">
+                <path d="M70 0H0V47"
+                  fill="none" stroke="#203326"
+                  stroke-width="1"/>
+              </pattern>
+            </defs>
+
+            <rect width="700" height="235"
+              fill="url(#chartGrid)"/>
+
+            <path d="M0 184 L70 166 L140 180
+                     L210 128 L280 145 L350 92
+                     L420 115 L490 69 L560 89
+                     L630 42 L700 55"
+              fill="none" stroke="#b7f34a"
+              stroke-width="3"/>
+
+            <path d="M0 184 L70 166 L140 180
+                     L210 128 L280 145 L350 92
+                     L420 115 L490 69 L560 89
+                     L630 42 L700 55 L700 235
+                     L0 235 Z"
+              fill="#16a765" opacity=".09"/>
+          </svg>
+
+          <div class="chart-note">
+            Sample illustration — not live market data.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>Market watchlist</strong>
+
+        <div class="market-row">
+          <span>EURUSD</span><span class="green-text">Sample</span>
+        </div>
+        <div class="market-row">
+          <span>GBPUSD</span><span class="green-text">Sample</span>
+        </div>
+        <div class="market-row">
+          <span>XAUUSD</span><span class="green-text">Sample</span>
+        </div>
+        <div class="market-row">
+          <span>US500</span><span class="green-text">Sample</span>
+        </div>
+
+        <p class="footer-note">
+          Market values are not connected to a data provider.
+        </p>
+      </div>
+    </div>
+  `;
+}
+
+function scanner() {
+  return `
+    ${heading("Market scanner","Explore simulated chart-analysis workflows.")}
+
+    <div class="card">
+      <strong>New research study</strong>
+      <p class="muted small">
+        Select a market and timeframe for a sample analysis.
+      </p>
+
+      <div class="scan-controls">
+        <select id="marketSelect">
+          <option>XAUUSD</option>
+          <option>EURUSD</option>
+          <option>GBPUSD</option>
+          <option>US500</option>
+        </select>
+
+        <select id="timeframeSelect">
+          <option>15 Minutes</option>
+          <option>1 Hour</option>
+          <option>4 Hours</option>
+          <option>Daily</option>
+        </select>
+
+        <button class="btn" id="runScan">
+          Run sample study
+        </button>
+      </div>
+
+      <div id="scanOutput"></div>
+    </div>
+
+    <p class="footer-note">
+      This is a non-live educational simulation. It does not read live
+      prices, provide personalised trading instructions or place orders.
+    </p>
+  `;
+}
+
+function markets() {
+  return `
+    ${heading("Markets","Sample supported market categories.")}
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">FOREX</div>
+        <div class="metric">Major</div>
+        <p class="muted small">Currency-market learning tools.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">GOLD</div>
+        <div class="metric">XAUUSD</div>
+        <p class="muted small">Precious-metals chart studies.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">INDICES</div>
+        <div class="metric">Global</div>
+        <p class="muted small">Index-market simulations.</p>
+      </div>
+      <div class="card">
+        <div class="card-title">MODE</div>
+        <div class="metric metric-green">PAPER</div>
+        <p class="muted small">No live execution.</p>
+      </div>
+    </div>
+  `;
+}
+
+function credits() {
+  return `
+    ${heading("Research credits","Illustrative credits for the learning simulator.")}
+
+    <div class="card">
+      <div class="card-title">Available demo credits</div>
+      <div class="credit-number">${demoCredits}</div>
+      <p class="muted small">
+        These credits have no cash value and cannot be purchased.
+      </p>
+    </div>
+  `;
+}
+
+function admin() {
+  return `
+    ${heading("Admin preview","Illustrative administration interface.")}
+
+    <div class="card">
+      <strong>Sandbox account management</strong>
+      <p class="muted small">
+        This is a visual preview. Real admin permissions,
+        customer accounts and credit records require server-side
+        authentication and database controls.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ACCOUNT</th>
+              <th>ROLE</th>
+              <th>STATUS</th>
+              <th>DEMO CREDITS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>demo@aurafx.test</td>
+              <td>Customer</td>
+              <td class="green-text">Active demo</td>
+              <td>${demoCredits}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderView(view) {
+  currentView = view;
+
+  const labels = {
+    dashboard:"Overview",
+    scanner:"Market scanner",
+    markets:"Markets",
+    credits:"Research credits",
+    admin:"Admin preview"
+  };
+
+  document.getElementById("pageLabel").textContent =
+    labels[view] || "AURAFX";
+
+  const renderers = {
+    dashboard,
+    scanner,
+    markets,
+    credits,
+    admin
+  };
+
+  document.getElementById("mainContent").innerHTML =
+    (renderers[view] || dashboard)();
+
+  const runScan = document.getElementById("runScan");
+
+  if (runScan) {
+    runScan.onclick = () => {
+      const market =
+        document.getElementById("marketSelect").value;
+      const timeframe =
+        document.getElementById("timeframeSelect").value;
+
+      if (demoCredits < 1) {
+        document.getElementById("scanOutput").innerHTML =
+          '<div class="scan-result">No demo credits remaining.</div>';
+        return;
+      }
+
+      demoCredits--;
+
+      document.getElementById("scanOutput").innerHTML = `
+        <div class="scan-result">
+          <div class="green-text"><strong>SIMULATED STUDY COMPLETE</strong></div>
+          <p>Market: ${escapeHTML(market)}</p>
+          <p>Timeframe: ${escapeHTML(timeframe)}</p>
+          <p>Result: Educational chart-analysis demonstration.</p>
+          <p>Credits used: 1 demo credit.</p>
+          <p>Remaining demo credits: ${demoCredits}</p>
+          <div class="small muted">
+            No real market feed or trading signal was generated.
+          </div>
+        </div>
+      `;
+    };
+  }
+}
+</script>
+
+</body>
+</html>
