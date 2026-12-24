@@ -1,0 +1,25 @@
+
+# Server-side source code
+/src/
+/migrations/
+
+# GitHub and development folders
+/.github/
+/.git/
+/.wrangler/
+/node_modules/
+
+# Deployment configuration
+/wrangler.toml
+/.gitignore
+/README.md
+
+# Local secrets and environment files
+/.dev.vars*
+/.env*
+
+# Package and lock files
+/package.json
+/package-lock.json
+/yarn.lock
+/pnpm-lock.yaml
