@@ -449,6 +449,7 @@ h1 .gradient{
   margin:auto;
   padding:100px 6.5%;
 }
+
 .section-heading{
   display:flex;
   justify-content:space-between;
@@ -979,8 +980,7 @@ input:focus{
         id="password"
         type="password"
         autocomplete="current-password"
-        placeholder="At least 12 characters"
-        minlength="12"
+        placeholder="Enter your password"
         maxlength="128"
         required
       >
@@ -1179,6 +1179,10 @@ function setAuthMode(mode) {
   passwordInput.autocomplete =
     login ? "current-password" : "new-password";
 
+  passwordInput.placeholder = login
+    ? "Enter your password"
+    : "At least 12 characters";
+
   submitButton.textContent =
     login ? "ACCESS YOUR ACCOUNT →" : "CREATE YOUR ACCOUNT →";
 
@@ -1247,7 +1251,9 @@ authForm.addEventListener("submit", async (event) => {
   const email = document.getElementById("email").value.trim();
   const password = passwordInput.value;
 
-  if (password.length < 12) {
+  // The 12-character minimum applies to registration only.
+  // Existing users can sign in with their current password.
+  if (authMode === "register" && password.length < 12) {
     showMessage(
       "Please use a password with at least 12 characters.",
       true
