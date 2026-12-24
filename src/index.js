@@ -723,10 +723,11 @@ async function handleApi(request, env) {
       throw new HttpError(400, "Enter a valid email address.");
     }
 
-    if (password.length < 12 || password.length > 128) {
+    // Updated password requirement: minimum 6 characters.
+    if (password.length < 6 || password.length > 128) {
       throw new HttpError(
         400,
-        "Password must be between 12 and 128 characters."
+        "Password must be between 6 and 128 characters."
       );
     }
 
@@ -1247,17 +1248,6 @@ async function handleApi(request, env) {
 
     const scanId = crypto.randomUUID();
 
-    /*
-      The three statements run in one D1 batch.
-
-      1. Debit only if a credit exists.
-      2. Insert the scan only if the debit changed one row.
-      3. Insert the ledger record only if the scan was inserted.
-
-      A user cannot spend the same final credit twice through
-      two simultaneous analysis requests.
-    */
-
     const results = await env.DB.batch([
       env.DB.prepare(`
         UPDATE user_credits
@@ -1369,12 +1359,6 @@ async function handleApi(request, env) {
       message: "API endpoint not found."
     }, 404);
   }
-
-  /*
-    Only intentional public pages are served.
-    This prevents source code and SQL migration files
-    from being exposed through the static assets binding.
-  */
 
   const publicPages = new Set([
     "/",
