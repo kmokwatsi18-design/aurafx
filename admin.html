@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050807">
+<title>AURAFX — Master Control</title>
+
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#050807;
+  --panel:#0b1510;
+  --line:rgba(154,255,190,.15);
+  --green:#20c77a;
+  --lime:#c5ff65;
+  --text:#effff4;
+  --muted:#8da395;
+  --red:#ff7777;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse at 85% 0%,#123522 0,transparent 36%),
+    var(--bg);
+  color:var(--text);
+  font:14px Inter,system-ui,Arial,sans-serif;
+}
+
+button{font:inherit;cursor:pointer}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:18px;
+  padding:20px 5%;
+  border-bottom:1px solid var(--line);
+  background:#050807e8;
+  position:sticky;
+  top:0;
+  backdrop-filter:blur(18px);
+  z-index:2;
+}
+
+.brand{
+  font-weight:950;
+  letter-spacing:3px;
+}
+
+.brand span{color:var(--lime)}
+
+.eyebrow{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--lime);
+  font-weight:850;
+}
+
+main{
+  max-width:1320px;
+  margin:auto;
+  padding:38px 5% 70px;
+}
+
+h1{
+  font-size:clamp(32px,5vw,55px);
+  letter-spacing:-2px;
+  margin:12px 0 8px;
+}
+
+.sub{
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.btn{
+  border:1px solid var(--line);
+  background:#0b1710;
+  color:var(--text);
+  padding:10px 14px;
+  border-radius:8px;
+  font-weight:800;
+  font-size:10px;
+  letter-spacing:.7px;
+}
+
+.btn:hover{
+  border-color:var(--green);
+  color:var(--lime);
+}
+
+.btn.primary{
+  background:linear-gradient(110deg,#138d53,#c5ff65);
+  color:#041109;
+  border:0;
+}
+
+.btn.danger{
+  color:#ff9999;
+  border-color:#743d3d;
+}
+
+.btn:disabled{
+  opacity:.5;
+  cursor:wait;
+}
+
+.notice{
+  margin:22px 0;
+  padding:14px 16px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#0b1510;
+  color:#b7d0bf;
+  line-height:1.6;
+}
+
+.notice.error{
+  border-color:#743d3d;
+  color:#ffb0b0;
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:12px;
+  margin:24px 0;
+}
+
+.metric,.panel{
+  background:linear-gradient(145deg,#0e1c13,#08100b);
+  border:1px solid var(--line);
+  border-radius:13px;
+}
+
+.metric{padding:18px}
+
+.metric small{
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:1.2px;
+  line-height:1.5;
+}
+
+.metric strong{
+  display:block;
+  font-size:26px;
+  margin-top:10px;
+  color:var(--lime);
+}
+
+.panel{
+  padding:20px;
+  margin-top:18px;
+  overflow:hidden;
+}
+
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:14px;
+}
+
+h2{
+  font-size:14px;
+  letter-spacing:1px;
+  margin:0;
+}
+
+.table-wrap{overflow-x:auto}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:760px;
+}
+
+th,td{
+  text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+  vertical-align:middle;
+}
+
+th{
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+
+td{color:#d9e9de}
+
+.pill{
+  display:inline-block;
+  padding:5px 8px;
+  border-radius:20px;
+  background:#163522;
+  color:#aaffcb;
+  font-size:9px;
+  font-weight:850;
+  text-transform:uppercase;
+}
+
+.pill.suspended{
+  background:#3b2020;
+  color:#ffaaaa;
+}
+
+.muted{color:var(--muted)}
+.empty{
+  padding:20px;
+  text-align:center;
+  color:var(--muted);
+}
+
+.small{font-size:11px}
+
+.account-actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+}
+
+footer{
+  padding:22px 5%;
+  border-top:1px solid var(--line);
+  color:#718477;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+@media(max-width:1050px){
+  .metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:650px){
+  header{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main{padding-top:25px}
+  .panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    AURA<span>FX</span>
+    <span style="color:#8da395;font-size:10px;letter-spacing:1px">
+      / MASTER CONTROL
+    </span>
+  </div>
+
+  <div class="actions">
+    <a class="btn" href="/" style="text-decoration:none">
+      PLATFORM
+    </a>
+    <button class="btn" id="refreshButton">
+      REFRESH
+    </button>
+    <button class="btn" id="logoutButton">
+      SIGN OUT
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="eyebrow">
+    OWNER ADMINISTRATION · RESEARCH OPERATIONS
+  </div>
+
+  <h1>
+    Master <span style="color:var(--lime)">Control.</span>
+  </h1>
+
+  <p class="sub">
+    Manage accounts, grant research credits, monitor saved scans
+    and review administrator activity.
+  </p>
+
+  <div id="notice" class="notice" role="status" aria-live="polite">
+    Verifying administrator access…
+  </div>
+
+  <section id="console" hidden>
+
+    <div class="metrics">
+      <div class="metric">
+        <small>TOTAL ACCOUNTS</small>
+        <strong id="totalUsers">—</strong>
+      </div>
+
+      <div class="metric">
+        <small>ACTIVE ACCOUNTS</small>
+        <strong id="activeUsers">—</strong>
+      </div>
+
+      <div class="metric">
+        <small>SUSPENDED</small>
+        <strong id="suspendedUsers">—</strong>
+      </div>
+
+      <div class="metric">
+        <small>SAVED SCANS</small>
+        <strong id="totalScans">—</strong>
+      </div>
+
+      <div class="metric">
+        <small>ACTIVE ADMINS</small>
+        <strong id="totalAdmins">—</strong>
+      </div>
+
+      <div class="metric">
+        <small>UNSPENT CREDITS</small>
+        <strong id="totalCredits">—</strong>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>ACCOUNT MANAGEMENT</h2>
+        <span class="muted small">Latest 200 accounts</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ACCOUNT</th>
+              <th>ROLE</th>
+              <th>STATUS</th>
+              <th>CREDITS</th>
+              <th>SCANS</th>
+              <th>CREATED</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody id="usersBody">
+            <tr>
+              <td colspan="7" class="empty">
+                Loading accounts…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>RESEARCH ACTIVITY</h2>
+        <span class="muted small">Latest 50 scans</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ACCOUNT</th>
+              <th>SYMBOL</th>
+              <th>TIMEFRAME</th>
+              <th>STATUS</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+
+          <tbody id="scansBody">
+            <tr>
+              <td colspan="5" class="empty">
+                Loading scans…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>ADMIN AUDIT TRAIL</h2>
+        <span class="muted small">Latest 60 events</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ADMIN</th>
+              <th>ACTION</th>
+              <th>ACCOUNT AFFECTED</th>
+              <th>DETAILS</th>
+              <th>DATE</th>
+            </tr>
+          </thead>
+
+          <tbody id="auditBody">
+            <tr>
+              <td colspan="5" class="empty">
+                Loading audit trail…
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="sub small">
+      Research credits are platform usage units, not cash or trading
+      funds. The scanner only analyses historical data supplied by
+      the user. This console does not place orders or issue trade
+      entry instructions.
+    </p>
+
+  </section>
+</main>
+
+<footer>
+  AURAFX · MASTER CONTROL · SECURE ADMINISTRATION
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+async function api(path, options = {}) {
+  const response = await fetch(path, {
+    ...options,
+    credentials: "same-origin",
+    cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || `Request failed (${response.status}).`
+    );
+  }
+
+  return data;
+}
+
+function setNotice(message, isError = false) {
+  $("notice").textContent = message;
+  $("notice").className = isError
+    ? "notice error"
+    : "notice";
+}
+
+function addCell(row, value, className = "") {
+  const cell = document.createElement("td");
+
+  cell.textContent =
+    value === null ||
+    value === undefined ||
+    value === ""
+      ? "—"
+      : String(value);
+
+  if (className) {
+    cell.className = className;
+  }
+
+  row.append(cell);
+  return cell;
+}
+
+function renderUsers(users) {
+  const body = $("usersBody");
+  body.replaceChildren();
+
+  if (!users.length) {
+    const row = document.createElement("tr");
+    const cell = addCell(row, "No accounts found.", "empty");
+    cell.colSpan = 7;
+    body.append(row);
+    return;
+  }
+
+  for (const user of users) {
+    const row = document.createElement("tr");
+
+    addCell(row, user.email);
+    addCell(row, String(user.role).toUpperCase());
+
+    const statusCell = addCell(row, "");
+    const badge = document.createElement("span");
+
+    badge.className =
+      `pill${user.status === "suspended" ? " suspended" : ""}`;
+
+    badge.textContent = user.status;
+    statusCell.append(badge);
+
+    addCell(row, user.credits);
+    addCell(row, user.scan_count);
+    addCell(row, user.created_at);
+
+    const actionsCell = addCell(row, "");
+
+    if (user.role === "admin") {
+      actionsCell.textContent = "Protected administrator";
+      actionsCell.className = "muted small";
+    } else {
+      const actions = document.createElement("div");
+      actions.className = "account-actions";
+
+      const statusButton = document.createElement("button");
+
+      statusButton.className =
+        `btn${user.status === "active" ? " danger" : " primary"}`;
+
+      statusButton.textContent =
+        user.status === "active" ? "SUSPEND" : "ACTIVATE";
+
+      statusButton.addEventListener(
+        "click",
+        () => changeStatus(user, statusButton)
+      );
+
+      const creditButton = document.createElement("button");
+      creditButton.className = "btn";
+      creditButton.textContent = "GRANT CREDITS";
+
+      creditButton.addEventListener(
+        "click",
+        () => grantCredits(user, creditButton)
+      );
+
+      actions.append(statusButton, creditButton);
+      actionsCell.append(actions);
+    }
+
+    body.append(row);
+  }
+}
+
+async function changeStatus(user, button) {
+  const nextStatus =
+    user.status === "active" ? "suspended" : "active";
+
+  const verb =
+    nextStatus === "active" ? "Activate" : "Suspend";
+
+  if (!window.confirm(`${verb} the account ${user.email}?`)) {
+    return;
+  }
+
+  button.disabled = true;
+
+  try {
+    await api(
+      `/api/admin/users/${encodeURIComponent(user.id)}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus })
+      }
+    );
+
+    setNotice(`Account ${nextStatus}: ${user.email}`);
+    await loadConsole();
+  } catch (error) {
+    setNotice(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function grantCredits(user, button) {
+  const amountText = window.prompt(
+    `How many research credits should be granted to ${user.email}? (1–1,000)`
+  );
+
+  if (amountText === null) return;
+
+  const amount = Number(amountText);
+
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 1 ||
+    amount > 1000
+  ) {
+    setNotice("Enter a whole number from 1 to 1,000.", true);
+    return;
+  }
+
+  const reason = window.prompt(
+    "Reason for this credit grant (required):"
+  );
+
+  if (reason === null) return;
+
+  button.disabled = true;
+
+  try {
+    const result = await api(
+      `/api/admin/users/${encodeURIComponent(user.id)}/credits`,
+      {
+        method: "POST",
+        body: JSON.stringify({ amount, reason })
+      }
+    );
+
+    setNotice(result.message);
+    await loadConsole();
+  } catch (error) {
+    setNotice(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderRows(targetId, rows, keys, emptyText) {
+  const body = $(targetId);
+  body.replaceChildren();
+
+  if (!rows.length) {
+    const row = document.createElement("tr");
+    const cell = addCell(row, emptyText, "empty");
+    cell.colSpan = keys.length;
+    body.append(row);
+    return;
+  }
+
+  for (const item of rows) {
+    const row = document.createElement("tr");
+
+    for (const key of keys) {
+      addCell(row, item[key]);
+    }
+
+    body.append(row);
+  }
+}
+
+async function loadConsole() {
+  const [overview, users, scans, audit] =
+    await Promise.all([
+      api("/api/admin/overview"),
+      api("/api/admin/users"),
+      api("/api/admin/scans"),
+      api("/api/admin/audit")
+    ]);
+
+  const metrics = overview.metrics;
+
+  $("totalUsers").textContent = metrics.total_users;
+  $("activeUsers").textContent = metrics.active_users;
+  $("suspendedUsers").textContent = metrics.suspended_users;
+  $("totalScans").textContent = metrics.saved_research_scans;
+  $("totalAdmins").textContent = metrics.active_administrators;
+  $("totalCredits").textContent = metrics.unspent_research_credits;
+
+  renderUsers(users.users);
+
+  renderRows(
+    "scansBody",
+    scans.scans,
+    ["email", "symbol", "timeframe", "status", "created_at"],
+    "No saved research scans yet."
+  );
+
+  renderRows(
+    "auditBody",
+    audit.events,
+    [
+      "actor_email",
+      "action",
+      "target_email",
+      "details_json",
+      "created_at"
+    ],
+    "No administrator actions recorded yet."
+  );
+}
+
+async function initialise() {
+  try {
+    const session = await api("/api/auth/me");
+
+    if (session.user.role !== "admin") {
+      setNotice(
+        "This account does not have administrator privileges.",
+        true
+      );
+      return;
+    }
+
+    $("console").hidden = false;
+
+    setNotice(
+      `Administrator session verified: ${session.user.email}`
+    );
+
+    await loadConsole();
+  } catch (error) {
+    setNotice(
+      `${error.message} Sign in through the main AURAFX page first.`,
+      true
+    );
+  }
+}
+
+$("refreshButton").addEventListener("click", async () => {
+  const button = $("refreshButton");
+  button.disabled = true;
+
+  try {
+    await loadConsole();
+    setNotice("Control data refreshed.");
+  } catch (error) {
+    setNotice(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    await api("/api/auth/logout", {
+      method: "POST"
+    });
+
+    location.href = "/";
+  } catch (error) {
+    setNotice(error.message, true);
+  }
+});
+
+initialise();
+</script>
+
+</body>
+</html>
