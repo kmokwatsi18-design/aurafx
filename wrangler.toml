@@ -1,0 +1,14 @@
+
+name = "aurafx"
+main = "src/index.js"
+compatibility_date = "2026-12-24"
+
+[assets]
+directory = "./"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "AURAFX_DB"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
