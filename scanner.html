@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050907">
+<title>AURAFX | Research Scanner</title>
+
+<style>
+:root{
+  --bg:#050907;
+  --panel:#0b130e;
+  --panel2:#101d14;
+  --line:rgba(119,255,165,.13);
+  --green:#16a765;
+  --emerald:#39e99b;
+  --lime:#c5ff65;
+  --red:#ff7777;
+  --text:#effff3;
+  --muted:#82968a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 50% -20%,#143b26 0%,transparent 50%),
+    var(--bg);
+  font-family:Inter,system-ui,Arial,sans-serif;
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1450px,100%);margin:auto;padding:0 5%}
+.topbar{
+  height:76px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 5%;background:#061009cc;
+  backdrop-filter:blur(15px);
+}
+.brand{display:flex;align-items:center;gap:11px;
+  font-size:19px;font-weight:900;letter-spacing:3px}
+.logo{
+  width:37px;height:37px;display:grid;place-items:center;
+  border:1px solid #aaff7755;border-radius:11px;
+  color:var(--lime);background:#10281a;
+}
+.brand span{color:var(--emerald)}
+.top-right{display:flex;align-items:center;gap:18px}
+.user-label{font-size:10px;color:var(--muted)}
+.logout{
+  background:transparent;border:1px solid var(--line);
+  color:#d4f6df;border-radius:8px;padding:10px 14px;
+  font-size:10px;letter-spacing:1px;
+}
+main{padding-top:44px;padding-bottom:75px}
+.heading{
+  display:flex;justify-content:space-between;
+  align-items:flex-end;gap:20px;margin-bottom:28px;
+}
+.eyebrow{color:var(--lime);font-size:9px;
+  letter-spacing:2.5px;font-weight:900}
+h1{font-size:clamp(34px,5vw,55px);letter-spacing:-2.5px;
+  margin:12px 0 8px}
+.subtitle{font-size:12px;color:var(--muted);line-height:1.8}
+.engine-status{
+  border:1px solid var(--line);background:#0c1910;
+  border-radius:9px;padding:12px 16px;
+  font-size:9px;letter-spacing:1.2px;color:var(--emerald);
+  white-space:nowrap;
+}
+.dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:var(--emerald);margin-right:8px;
+  box-shadow:0 0 12px var(--emerald);
+}
+.layout{
+  display:grid;grid-template-columns:330px 1fr;
+  gap:18px;align-items:start;
+}
+.panel{
+  background:linear-gradient(145deg,#101b14,#080e0a);
+  border:1px solid var(--line);border-radius:15px;
+  padding:21px;min-width:0;
+}
+.panel-title{
+  font-size:11px;font-weight:900;letter-spacing:1.5px;
+  margin-bottom:18px;
+}
+.field{margin-bottom:17px}
+label{
+  display:block;color:#9eb1a4;font-size:9px;
+  letter-spacing:1.2px;margin-bottom:8px;
+}
+input,select{
+  width:100%;height:43px;padding:0 12px;
+  color:var(--text);background:#050b07;
+  border:1px solid var(--line);border-radius:8px;
+  outline:none;font-size:12px;
+}
+input:focus,select:focus{border-color:var(--emerald)}
+select option{background:#07110b}
+.file-area{
+  border:1px dashed #3b7952;border-radius:10px;
+  padding:18px;text-align:center;background:#0b1710;
+}
+.file-area input{
+  height:auto;padding:8px;border:0;
+  font-size:10px;background:transparent;
+}
+.file-hint{font-size:9px;color:var(--muted);line-height:1.8}
+.primary{
+  width:100%;border:0;border-radius:8px;padding:14px;
+  color:#051109;font-size:10px;font-weight:900;
+  letter-spacing:1px;
+  background:linear-gradient(105deg,#12a363,#c5ff65);
+  transition:.25s;
+}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.primary:disabled{opacity:.5;cursor:wait;transform:none}
+.secondary{
+  border:1px solid var(--line);background:transparent;
+  color:#d4f5df;border-radius:8px;padding:11px 13px;
+  font-size:10px;
+}
+.helper{
+  font-size:10px;line-height:1.8;color:var(--muted);
+  margin-top:17px;
+}
+.message{
+  font-size:10px;line-height:1.7;margin-top:13px;
+  color:var(--lime);overflow-wrap:anywhere;
+}
+.message.error{color:var(--red)}
+.workspace{display:grid;gap:17px;min-width:0}
+.chart-panel{padding:20px}
+.chart-head{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;flex-wrap:wrap;
+}
+.chart-name{font-weight:800;font-size:15px}
+.chart-meta{font-size:9px;color:var(--muted);margin-top:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;
+  font-size:9px;color:#a7b8ac}
+.legend span:before{
+  content:"";display:inline-block;width:8px;height:3px;
+  border-radius:3px;margin-right:6px;vertical-align:middle;
+  background:var(--emerald);
+}
+.legend .ema20:before{background:var(--lime)}
+.legend .ema50:before{background:#73aaff}
+.chart-stage{
+  margin-top:18px;border:1px solid #1b3022;
+  border-radius:9px;overflow:hidden;background:#070e09;
+  position:relative;
+}
+canvas{display:block;width:100%;height:350px}
+.chart-empty{
+  position:absolute;inset:0;display:grid;place-items:center;
+  text-align:center;padding:25px;
+  color:var(--muted);font-size:11px;line-height:1.9;
+  pointer-events:none;
+}
+.indicator-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.indicator{
+  padding:17px;background:#0b140e;
+  border:1px solid var(--line);border-radius:12px;
+  min-width:0;
+}
+.indicator small{
+  color:var(--muted);font-size:8px;
+  letter-spacing:1.3px;
+}
+.indicator strong{
+  display:block;font-size:19px;margin-top:11px;
+  color:var(--lime);overflow-wrap:anywhere;
+}
+.indicator p{
+  color:#7e9284;font-size:9px;margin:7px 0 0;
+}
+.observation-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:10px;margin-top:12px;
+}
+.observation{
+  background:#08110b;border:1px solid var(--line);
+  padding:15px;border-radius:10px;
+}
+.observation small{display:block;color:var(--muted);
+  font-size:8px;letter-spacing:1px}
+.observation strong{display:block;margin-top:8px;font-size:12px}
+.history-list{display:grid;gap:9px}
+.history-item{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;background:#09120c;border:1px solid var(--line);
+  border-radius:9px;padding:13px;font-size:10px;
+}
+.history-item strong{color:var(--lime)}
+.history-item span{color:var(--muted)}
+.history-item button{
+  border:1px solid var(--line);background:transparent;
+  color:#d7f7df;padding:7px 10px;border-radius:6px;
+  font-size:9px;
+}
+.empty{
+  text-align:center;padding:22px;color:var(--muted);
+  font-size:10px;line-height:1.8;
+  border:1px dashed var(--line);border-radius:10px;
+}
+.disclaimer{
+  padding:15px;border:1px solid #31462e;
+  background:#101b10;border-radius:10px;
+  color:#9caf9f;font-size:9px;line-height:1.8;
+}
+footer{
+  border-top:1px solid var(--line);
+  padding:22px 5%;color:#657a6c;font-size:9px;
+  display:flex;justify-content:space-between;gap:12px;
+}
+@media(max-width:950px){
+  .layout{grid-template-columns:1fr}
+  .indicator-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .topbar{padding:0 4%}
+  .top-right{gap:8px}
+  .user-label{display:none}
+  .heading{align-items:flex-start;flex-direction:column}
+  .engine-status{white-space:normal}
+  .observation-grid{grid-template-columns:1fr}
+  .panel{padding:16px}
+  canvas{height:280px}
+  footer{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">A</div>AURA<span>FX</span></div>
+  <div class="top-right">
+    <div class="user-label" id="userLabel">AUTHENTICATING...</div>
+    <button class="logout" id="logoutButton">SIGN OUT ↗</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="heading">
+    <div>
+      <div class="eyebrow">AURAFX / INTELLIGENCE SYSTEMS / 01</div>
+      <h1>Research <span style="color:var(--lime)">Scanner.</span></h1>
+      <div class="subtitle">
+        Historical technical analysis, indicator research and saved scans.
+      </div>
+    </div>
+    <div class="engine-status">
+      <i class="dot"></i>TECHNICAL ENGINE · AVAILABLE
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="panel">
+      <div class="panel-title">SCAN CONFIGURATION</div>
+
+      <div class="field">
+        <label for="symbol">MARKET SYMBOL</label>
+        <input id="symbol" value="XAUUSD"
+          maxlength="20" placeholder="Example: XAUUSD">
+      </div>
+
+      <div class="field">
+        <label for="timeframe">TIMEFRAME</label>
+        <select id="timeframe">
+          <option value="1m">1 Minute</option>
+          <option value="5m">5 Minutes</option>
+          <option value="15m">15 Minutes</option>
+          <option value="30m">30 Minutes</option>
+          <option value="1h" selected>1 Hour</option>
+          <option value="4h">4 Hours</option>
+          <option value="1d">1 Day</option>
+          <option value="1w">1 Week</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>HISTORICAL CANDLE DATA (CSV)</label>
+        <div class="file-area">
+          <div style="font-size:25px;color:var(--lime)">⇧</div>
+          <div style="font-size:11px;font-weight:800;margin:9px 0">
+            Import historical data
+          </div>
+          <input id="csvFile" type="file" accept=".csv,text/csv">
+          <div class="file-hint">
+            CSV format: timestamp, open, high, low, close, volume.
+            At least 60 and at most 500 candles.
+          </div>
+        </div>
+      </div>
+
+      <div id="fileStatus" class="message">
+        No data loaded yet.
+      </div>
+
+      <button class="primary" id="analyzeButton" disabled>
+        RUN TECHNICAL ANALYSIS →
+      </button>
+
+      <button class="secondary" id="historyButton"
+        style="width:100%;margin-top:10px">
+        REFRESH SCAN HISTORY
+      </button>
+
+      <div class="helper">
+        The scanner analyses data supplied by you. It does not
+        fetch live prices or connect to a broker.
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <div class="panel chart-panel">
+        <div class="chart-head">
+          <div>
+            <div class="eyebrow">PRICE STRUCTURE</div>
+            <div class="chart-name" id="chartTitle">Waiting for data</div>
+            <div class="chart-meta" id="chartMeta">
+              Import a historical CSV file to begin.
+            </div>
+          </div>
+          <div class="legend">
+            <span>Price</span>
+            <span class="ema20">EMA 20</span>
+            <span class="ema50">EMA 50</span>
+          </div>
+        </div>
+        <div class="chart-stage">
+          <canvas id="priceChart"></canvas>
+          <div id="chartEmpty" class="chart-empty">
+            <div>
+              <strong style="color:var(--lime)">AURAFX CHART ENGINE</strong>
+              <br>Historical candle data will appear here.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="indicator-grid">
+        <div class="indicator">
+          <small>EMA 20</small>
+          <strong id="ema20">—</strong>
+          <p>Shorter trend measure</p>
+        </div>
+        <div class="indicator">
+          <small>EMA 50</small>
+          <strong id="ema50">—</strong>
+          <p>Longer trend measure</p>
+        </div>
+        <div class="indicator">
+          <small>RSI 14</small>
+          <strong id="rsi">—</strong>
+          <p>Momentum measurement</p>
+        </div>
+        <div class="indicator">
+          <small>ATR 14</small>
+          <strong id="atr">—</strong>
+          <p>Volatility measurement</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">MACD ANALYSIS · 12 / 26 / 9</div>
+        <div class="indicator-grid" style="grid-template-columns:repeat(3,1fr)">
+          <div class="indicator">
+            <small>MACD LINE</small>
+            <strong id="macdLine">—</strong>
+          </div>
+          <div class="indicator">
+            <small>SIGNAL LINE</small>
+            <strong id="macdSignal">—</strong>
+          </div>
+          <div class="indicator">
+            <small>HISTOGRAM</small>
+            <strong id="macdHistogram">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">ENGINE OBSERVATIONS</div>
+        <div class="observation-grid" id="observations">
+          <div class="empty" style="grid-column:1/-1">
+            Analysis observations will appear after a scan.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="chart-head">
+          <div class="panel-title" style="margin:0">
+            SAVED RESEARCH HISTORY
+          </div>
+          <span style="font-size:9px;color:var(--muted)">LATEST 20</span>
+        </div>
+        <div id="historyList" class="history-list" style="margin-top:15px">
+          <div class="empty">Loading research history...</div>
+        </div>
+      </div>
+
+      <div class="disclaimer">
+        <strong style="color:var(--lime)">RESEARCH NOTICE</strong><br>
+        Indicator readings describe historical observations only.
+        They are not predictions, entry instructions, personalised
+        investment recommendations or guarantees of future performance.
+        AURAFX does not place live trades.
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div>AURAFX · TECHNICAL INTELLIGENCE</div>
+  <div>PRECISION · INTELLIGENCE · RESEARCH</div>
+</footer>
+
+<script>
+const api = async (path, options = {}) => {
+  const response = await fetch(path, {
+    ...options,
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || "Request failed.");
+  }
+
+  return data;
+};
+
+const $ = id => document.getElementById(id);
+
+let candles = [];
+let currentAnalysis = null;
+
+function setMessage(text, error = false) {
+  $("fileStatus").textContent = text;
+  $("fileStatus").className =
+    error ? "message error" : "message";
+}
+
+function parseCSV(source) {
+  const lines = source
+    .replace(/^\uFEFF/, "")
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  if (lines.length < 61) {
+    throw new Error("The file needs a header and at least 60 candles.");
+  }
+
+  if (lines.length > 501) {
+    throw new Error("Maximum supported file size: 500 candles.");
+  }
+
+  const headers = lines.shift()
+    .split(",")
+    .map(v => v.trim().replace(/^"|"$/g, "").toLowerCase());
+
+  const required = ["open", "high", "low", "close"];
+  const indices = {};
+
+  for (const name of required) {
+    indices[name] = headers.indexOf(name);
+    if (indices[name] === -1) {
+      throw new Error(`Missing CSV column: ${name}`);
+    }
+  }
+
+  indices.volume = headers.indexOf("volume");
+  indices.timestamp = headers.indexOf("timestamp");
+
+  const result = [];
+
+  for (let row = 0; row < lines.length; row++) {
+    const values = lines[row].split(",").map(v =>
+      v.trim().replace(/^"|"$/g, "")
+    );
+
+    function readNumber(index, fallback = 0) {
+      if (index === -1) return fallback;
+      return Number(values[index]);
+    }
+
+    const candle = {
+      open: readNumber(indices.open),
+      high: readNumber(indices.high),
+      low: readNumber(indices.low),
+      close: readNumber(indices.close),
+      volume: readNumber(indices.volume, 0)
+    };
+
+    if (!Object.values(candle).every(Number.isFinite)) {
+      throw new Error(`Invalid number in CSV row ${row + 2}.`);
+    }
+
+    if (
+      candle.open <= 0 ||
+      candle.close <= 0 ||
+      candle.low <= 0 ||
+      candle.high <= 0 ||
+      candle.volume < 0 ||
+      candle.high < Math.max(candle.open, candle.close) ||
+      candle.low > Math.min(candle.open, candle.close) ||
+      candle.high < candle.low
+    ) {
+      throw new Error(`Invalid candle in CSV row ${row + 2}.`);
+    }
+
+    result.push(candle);
+  }
+
+  if (result.length < 60) {
+    throw new Error("At least 60 valid candles are required.");
+  }
+
+  return result;
+}
+
+function ema(values, period) {
+  const out = Array(values.length).fill(null);
+  if (values.length < period) return out;
+
+  let average = values.slice(0, period)
+    .reduce((a, b) => a + b, 0) / period;
+
+  out[period - 1] = average;
+
+  const factor = 2 / (period + 1);
+
+  for (let i = period; i < values.length; i++) {
+    average = values[i] * factor + average * (1 - factor);
+    out[i] = average;
+  }
+
+  return out;
+}
+
+function drawChart(data) {
+  const canvas = $("priceChart");
+  const rect = canvas.getBoundingClientRect();
+
+  if (!rect.width || !data.length) return;
+
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const width = rect.width;
+  const height = rect.height;
+
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+
+  const shown = data.slice(-100);
+  const closes = shown.map(c => c.close);
+  const ema20 = ema(closes, 20);
+  const ema50 = ema(closes, 50);
+
+  const max = Math.max(...shown.map(c => c.high));
+  const min = Math.min(...shown.map(c => c.low));
+  const padding = Math.max((max - min) * .12, max * .0001);
+
+  const top = max + padding;
+  const bottom = Math.max(0, min - padding);
+  const plotHeight = height - 28;
+  const plotWidth = width - 55;
+  const left = 12;
+  const right = width - 43;
+
+  const y = price =>
+    12 + ((top - price) / (top - bottom)) * (plotHeight - 14);
+
+  ctx.font = "9px Arial";
+  ctx.fillStyle = "#718779";
+  ctx.strokeStyle = "rgba(110,155,120,.12)";
+  ctx.lineWidth = .7;
+
+  for (let i = 0; i <= 4; i++) {
+    const yy = 13 + (plotHeight - 14) * i / 4;
+    const value = top - ((top - bottom) * i / 4);
+
+    ctx.beginPath();
+    ctx.moveTo(left, yy);
+    ctx.lineTo(right, yy);
+    ctx.stroke();
+
+    ctx.fillText(value.toPrecision(6), right + 5, yy + 3);
+  }
+
+  const slot = plotWidth / shown.length;
+  const bodyWidth = Math.max(2, Math.min(9, slot * .58));
+
+  shown.forEach((candle, i) => {
+    const x = left + i * slot + slot / 2;
+    const up = candle.close >= candle.open;
+
+    ctx.strokeStyle = up ? "#2ce69a" : "#ff7979";
+    ctx.fillStyle = up ? "#2ce69a" : "#ff7979";
+
+    ctx.beginPath();
+    ctx.moveTo(x, y(candle.high));
+    ctx.lineTo(x, y(candle.low));
+    ctx.stroke();
+
+    const openY = y(candle.open);
+    const closeY = y(candle.close);
+    const barHeight = Math.max(1.5, Math.abs(closeY - openY));
+
+    ctx.fillRect(
+      x - bodyWidth / 2,
+      Math.min(openY, closeY),
+      bodyWidth,
+      barHeight
+    );
+  });
+
+  function drawLine(values, color) {
+    ctx.beginPath();
+    let started = false;
+
+    values.forEach((value, i) => {
+      if (value === null) return;
+
+      const x = left + i * slot + slot / 2;
+      const yy = y(value);
+
+      if (!started) {
+        ctx.moveTo(x, yy);
+        started = true;
+      } else {
+        ctx.lineTo(x, yy);
+      }
+    });
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  }
+
+  drawLine(ema20, "#c5ff65");
+  drawLine(ema50, "#73aaff");
+
+  $("chartEmpty").style.display = "none";
+}
+
+function showAnalysis(analysis) {
+  currentAnalysis = analysis;
+
+  $("ema20").textContent = Number(analysis.indicators.ema_20).toPrecision(7);
+  $("ema50").textContent = Number(analysis.indicators.ema_50).toPrecision(7);
+  $("rsi").textContent = Number(analysis.indicators.rsi_14).toFixed(2);
+  $("atr").textContent = Number(analysis.indicators.atr_14).toPrecision(6);
+
+  $("macdLine").textContent =
+    Number(analysis.indicators.macd_line).toFixed(5);
+
+  $("macdSignal").textContent =
+    Number(analysis.indicators.macd_signal).toFixed(5);
+
+  $("macdHistogram").textContent =
+    Number(analysis.indicators.macd_histogram).toFixed(5);
+
+  const observationData = [
+    ["EMA STRUCTURE", analysis.observations.ema_structure],
+    ["MOMENTUM", analysis.observations.momentum],
+    ["MACD STATE", analysis.observations.macd_state],
+    ["VOLATILITY", analysis.observations.volatility],
+    ["RECENT HIGH", analysis.observations.recent_high],
+    ["RECENT LOW", analysis.observations.recent_low],
+    ["20-BAR PRICE CHANGE", analysis.latest_observation.price_change_last_20_bars_percent + "%"],
+    ["CANDLES ANALYSED", analysis.candles_analyzed]
+  ];
+
+  const container = $("observations");
+  container.replaceChildren();
+
+  observationData.forEach(([label, value]) => {
+    const item = document.createElement("div");
+    item.className = "observation";
+
+    const small = document.createElement("small");
+    small.textContent = label;
+
+    const strong = document.createElement("strong");
+    strong.textContent = value;
+
+    item.append(small, strong);
+    container.append(item);
+  });
+
+  $("chartTitle").textContent =
+    `${analysis.symbol} · ${analysis.timeframe}`;
+
+  $("chartMeta").textContent =
+    `${analysis.candles_analyzed} historical candles · ${analysis.classification}`;
+
+  if (candles.length) drawChart(candles);
+}
+
+$("csvFile").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+
+  $("analyzeButton").disabled = true;
+  currentAnalysis = null;
+
+  if (file.size > 300000) {
+    setMessage("File is too large. Maximum 300 KB.", true);
+    return;
+  }
+
+  try {
+    const source = await file.text();
+    candles = parseCSV(source);
+
+    setMessage(`${candles.length} valid candles loaded.`);
+    $("analyzeButton").disabled = false;
+
+    $("chartTitle").textContent = $("symbol").value.toUpperCase();
+    $("chartMeta").textContent =
+      `${candles.length} historical candles · Preview`;
+    $("chartEmpty").style.display = "none";
+
+    drawChart(candles);
+  } catch (error) {
+    candles = [];
+    $("chartEmpty").style.display = "grid";
+    setMessage(error.message, true);
+  }
+});
+
+$("analyzeButton").addEventListener("click", async () => {
+  if (candles.length < 60) {
+    setMessage("Import valid historical data first.", true);
+    return;
+  }
+
+  const symbol = $("symbol").value.trim().toUpperCase();
+  const timeframe = $("timeframe").value;
+
+  if (!/^[A-Z0-9._-]{2,20}$/.test(symbol)) {
+    setMessage("Enter a valid symbol.", true);
+    return;
+  }
+
+  const button = $("analyzeButton");
+  button.disabled = true;
+  button.textContent = "ANALYSING HISTORICAL DATA...";
+
+  try {
+    const result = await api("/api/research/analyze", {
+      method: "POST",
+      body: JSON.stringify({ symbol, timeframe, candles })
+    });
+
+    showAnalysis(result.analysis);
+    setMessage(`Analysis completed. Scan ID: ${result.scan_id}`);
+    await loadHistory();
+  } catch (error) {
+    setMessage(error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "RUN TECHNICAL ANALYSIS →";
+  }
+});
+
+async function loadHistory() {
+  const list = $("historyList");
+  list.replaceChildren();
+
+  try {
+    const result = await api("/api/research/history");
+
+    if (!result.scans || result.scans.length === 0) {
+      list.innerHTML =
+        '<div class="empty">No saved scans yet. Your completed research will appear here.</div>';
+      return;
+    }
+
+    result.scans.forEach(scan => {
+      const row = document.createElement("div");
+      row.className = "history-item";
+
+      const detail = document.createElement("div");
+
+      const title = document.createElement("strong");
+      title.textContent = `${scan.symbol} · ${scan.timeframe}`;
+
+      const date = document.createElement("div");
+      date.style.marginTop = "6px";
+      date.style.color = "#82968a";
+      date.textContent = scan.created_at;
+
+      detail.append(title, date);
+
+      const open = document.createElement("button");
+      open.textContent = "VIEW";
+      open.addEventListener("click", () => {
+        showAnalysis(scan.analysis);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setMessage(`Loaded saved scan ${scan.id}.`);
+      });
+
+      row.append(detail, open);
+      list.append(row);
+    });
+  } catch (error) {
+    list.innerHTML =
+      '<div class="empty">Unable to load history. Please sign in again.</div>';
+  }
+}
+
+$("historyButton").addEventListener("click", loadHistory);
+
+$("logoutButton").addEventListener("click", async () => {
+  try {
+    await api("/api/auth/logout", { method: "POST" });
+    location.href = "/";
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+async function initialise() {
+  try {
+    const result = await api("/api/auth/me");
+    $("userLabel").textContent = result.user.email;
+    await loadHistory();
+  } catch {
+    location.href = "/";
+  }
+}
+
+window.addEventListener("resize", () => {
+  if (candles.length) drawChart(candles);
+});
+
+initialise();
+</script>
+</body>
+</html>
