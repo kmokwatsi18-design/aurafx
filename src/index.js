@@ -1,9 +1,8 @@
-
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Health check
+    // Database health check
     if (url.pathname === "/api/health") {
       try {
         await env.DB.prepare("SELECT 1").first();
@@ -17,12 +16,13 @@ export default {
       } catch (error) {
         return Response.json({
           success: false,
+          application: "AURAFX",
           database: "unavailable"
         }, { status: 503 });
       }
     }
 
-    // API routes
+    // API routes not built yet
     if (url.pathname.startsWith("/api/")) {
       return Response.json({
         success: false,
@@ -30,7 +30,7 @@ export default {
       }, { status: 404 });
     }
 
-    // Serve frontend assets
+    // Serve the website
     return env.ASSETS.fetch(request);
   }
 };
