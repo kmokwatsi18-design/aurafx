@@ -11,4 +11,4 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "AURAFX_DB"
-database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+database_id = "6325d6f5-fb5d-4dde-b374-9666fe4e34e9"
