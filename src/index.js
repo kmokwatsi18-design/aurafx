@@ -723,11 +723,11 @@ async function handleApi(request, env) {
       throw new HttpError(400, "Enter a valid email address.");
     }
 
-    // Updated password requirement: minimum 6 characters.
-    if (password.length < 6 || password.length > 128) {
+    // New accounts must use a password of at least 12 characters.
+    if (password.length < 12 || password.length > 128) {
       throw new HttpError(
         400,
-        "Password must be between 6 and 128 characters."
+        "Password must be between 12 and 128 characters."
       );
     }
 
